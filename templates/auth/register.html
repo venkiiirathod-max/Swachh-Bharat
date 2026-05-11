@@ -1,0 +1,95 @@
+{% extends 'shared/base.html' %}
+{% block title %}Register - SBWT{% endblock %}
+
+{% block content %}
+<div class="auth-page">
+  <div class="container">
+    <div class="row justify-content-center py-5">
+      <div class="col-md-8 col-lg-6">
+        <div class="auth-card p-4 p-md-5">
+          <div class="text-center mb-4">
+            <div class="auth-brand-icon-sm mb-3"><i class="fas fa-user-plus fa-2x text-success"></i></div>
+            <h3 class="fw-bold">Create Account</h3>
+            <p class="text-muted">Join the Swachh Bharat movement today</p>
+          </div>
+
+          <form method="POST" action="{{ url_for('auth.register') }}" id="registerForm" novalidate>
+            <div class="row g-3">
+              <div class="col-12">
+                <label class="form-label">Full Name <span class="text-danger">*</span></label>
+                <div class="input-group">
+                  <span class="input-group-text bg-light border-end-0"><i class="fas fa-user text-muted"></i></span>
+                  <input type="text" name="name" class="form-control border-start-0" placeholder="Your full name" required>
+                </div>
+              </div>
+
+              <div class="col-md-6">
+                <label class="form-label">Email <span class="text-danger">*</span></label>
+                <div class="input-group">
+                  <span class="input-group-text bg-light border-end-0"><i class="fas fa-envelope text-muted"></i></span>
+                  <input type="email" name="email" class="form-control border-start-0" placeholder="you@email.com" required>
+                </div>
+              </div>
+
+              <div class="col-md-6">
+                <label class="form-label">Phone</label>
+                <div class="input-group">
+                  <span class="input-group-text bg-light border-end-0"><i class="fas fa-phone text-muted"></i></span>
+                  <input type="tel" name="phone" class="form-control border-start-0" placeholder="10-digit number">
+                </div>
+              </div>
+
+              <div class="col-12">
+                <label class="form-label">Ward</label>
+                <select name="ward" class="form-select">
+                  <option value="">-- Select your ward --</option>
+                  {% for ward in wards %}
+                    <option value="{{ ward }}">{{ ward }}</option>
+                  {% endfor %}
+                </select>
+              </div>
+
+              <div class="col-12">
+                <label class="form-label">Address</label>
+                <input type="text" name="address" class="form-control" placeholder="Your locality/street">
+              </div>
+
+              <div class="col-md-6">
+                <label class="form-label">Password <span class="text-danger">*</span></label>
+                <div class="input-group">
+                  <span class="input-group-text bg-light border-end-0"><i class="fas fa-lock text-muted"></i></span>
+                  <input type="password" name="password" id="regPass" class="form-control border-start-0 border-end-0" placeholder="Min 6 chars" required>
+                  <button type="button" class="input-group-text bg-light border-start-0" onclick="togglePassword('regPass', this)">
+                    <i class="fas fa-eye text-muted"></i>
+                  </button>
+                </div>
+              </div>
+
+              <div class="col-md-6">
+                <label class="form-label">Confirm Password <span class="text-danger">*</span></label>
+                <div class="input-group">
+                  <span class="input-group-text bg-light border-end-0"><i class="fas fa-lock text-muted"></i></span>
+                  <input type="password" name="confirm_password" id="regConfirm" class="form-control border-start-0 border-end-0" placeholder="Repeat password" required>
+                  <button type="button" class="input-group-text bg-light border-start-0" onclick="togglePassword('regConfirm', this)">
+                    <i class="fas fa-eye text-muted"></i>
+                  </button>
+                </div>
+              </div>
+
+              <div class="col-12">
+                <button type="submit" class="btn btn-success w-100 btn-lg fw-semibold">
+                  <i class="fas fa-user-plus me-2"></i>Create My Account
+                </button>
+              </div>
+            </div>
+          </form>
+
+          <div class="text-center mt-4">
+            <p class="text-muted">Already have an account? <a href="{{ url_for('auth.login') }}" class="text-success fw-semibold">Login here</a></p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

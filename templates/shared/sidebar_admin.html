@@ -1,0 +1,39 @@
+<div class="sidebar-wrapper">
+  <div class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <div class="sidebar-avatar"><i class="fas fa-user-shield fa-2x"></i></div>
+      <div class="sidebar-user-info">
+        <div class="fw-bold">{{ current_user.name }}</div>
+        <small class="text-success">Administrator</small>
+      </div>
+    </div>
+    <nav class="sidebar-nav">
+      <a href="{{ url_for('admin.dashboard') }}" class="sidebar-link {% if request.endpoint == 'admin.dashboard' %}active{% endif %}">
+        <i class="fas fa-tachometer-alt"></i><span>Dashboard</span>
+      </a>
+      <a href="{{ url_for('admin.complaints') }}" class="sidebar-link {% if request.endpoint == 'admin.complaints' %}active{% endif %}">
+        <i class="fas fa-exclamation-circle"></i><span>Complaints</span>
+        <span class="sidebar-badge" id="pending-count"></span>
+      </a>
+      <a href="{{ url_for('admin.analytics') }}" class="sidebar-link {% if request.endpoint == 'admin.analytics' %}active{% endif %}">
+        <i class="fas fa-chart-bar"></i><span>Analytics</span>
+      </a>
+      <a href="{{ url_for('admin.collectors') }}" class="sidebar-link {% if request.endpoint in ['admin.collectors','admin.add_collector'] %}active{% endif %}">
+        <i class="fas fa-hard-hat"></i><span>Collectors</span>
+      </a>
+      <a href="{{ url_for('map.view_map') }}" class="sidebar-link">
+        <i class="fas fa-map-marked-alt"></i><span>Live Map</span>
+      </a>
+      <a href="{{ url_for('leaderboard.index') }}" class="sidebar-link">
+        <i class="fas fa-trophy"></i><span>Leaderboard</span>
+      </a>
+      <a href="{{ url_for('reports.index') }}" class="sidebar-link {% if 'reports' in request.endpoint %}active{% endif %}">
+        <i class="fas fa-file-pdf"></i><span>Reports</span>
+      </a>
+      <div class="sidebar-divider"></div>
+      <a href="{{ url_for('auth.logout') }}" class="sidebar-link text-danger">
+        <i class="fas fa-sign-out-alt"></i><span>Logout</span>
+      </a>
+    </nav>
+  </div>
+</div>

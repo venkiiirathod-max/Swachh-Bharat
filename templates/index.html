@@ -1,0 +1,201 @@
+{% extends 'shared/base.html' %}
+{% block title %}Swachh Bharat Waste Tracker - Home{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="hero-section">
+  <div class="hero-bg-pattern"></div>
+  <div class="container">
+    <div class="row align-items-center min-vh-75 py-5">
+      <div class="col-lg-6" data-aos="fade-right">
+        <div class="hero-badge mb-3">
+          <i class="fas fa-flag text-success me-2"></i>
+          Swachh Bharat Mission 2.0
+        </div>
+        <h1 class="hero-title">
+          Report. Track.<br>
+          <span class="text-gradient">Keep India Clean.</span>
+        </h1>
+        <p class="hero-subtitle">
+          Citizen-powered waste management platform enabling real-time complaint filing, GPS geo-tagging, and ward-level accountability for a cleaner Mysuru.
+        </p>
+        <div class="d-flex gap-3 flex-wrap mt-4">
+          {% if current_user.is_authenticated %}
+            <a href="{{ url_for('main.dashboard') }}" class="btn btn-success btn-lg px-4">
+              <i class="fas fa-tachometer-alt me-2"></i>Go to Dashboard
+            </a>
+          {% else %}
+            <a href="{{ url_for('auth.register') }}" class="btn btn-success btn-lg px-4">
+              <i class="fas fa-user-plus me-2"></i>Join Now — It's Free
+            </a>
+            <a href="{{ url_for('auth.login') }}" class="btn btn-outline-success btn-lg px-4">
+              <i class="fas fa-sign-in-alt me-2"></i>Login
+            </a>
+          {% endif %}
+        </div>
+      </div>
+      <div class="col-lg-6 text-center mt-5 mt-lg-0">
+        <div class="hero-illustration">
+          <div class="hero-circle hero-circle-1">
+            <i class="fas fa-recycle fa-4x text-success"></i>
+          </div>
+          <div class="hero-circle hero-circle-2">
+            <i class="fas fa-map-pin fa-3x text-warning"></i>
+          </div>
+          <div class="hero-circle hero-circle-3">
+            <i class="fas fa-camera fa-2x text-info"></i>
+          </div>
+          <div class="hero-main-icon">
+            <i class="fas fa-trash-alt fa-8x"></i>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Stats Bar -->
+<section class="stats-bar py-4">
+  <div class="container">
+    <div class="row text-center g-3">
+      <div class="col-6 col-md-3">
+        <div class="stat-item">
+          <div class="stat-number text-success">{{ total }}</div>
+          <div class="stat-label">Total Complaints</div>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="stat-item">
+          <div class="stat-number text-warning">{{ pending }}</div>
+          <div class="stat-label">Pending</div>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="stat-item">
+          <div class="stat-number text-success">{{ resolved }}</div>
+          <div class="stat-label">Resolved</div>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="stat-item">
+          <div class="stat-number text-info">{{ citizens }}</div>
+          <div class="stat-label">Active Citizens</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Features -->
+<section class="features-section py-5">
+  <div class="container">
+    <div class="section-header text-center mb-5">
+      <span class="section-tag">Features</span>
+      <h2 class="section-title">How It Works</h2>
+    </div>
+    <div class="row g-4">
+      <div class="col-md-4">
+        <div class="feature-card">
+          <div class="feature-icon bg-success-soft"><i class="fas fa-camera-retro fa-2x text-success"></i></div>
+          <h5>Photo-Based Complaints</h5>
+          <p>Upload photo evidence with automatic GPS geo-tagging for accurate location mapping.</p>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="feature-card">
+          <div class="feature-icon bg-info-soft"><i class="fas fa-map-marked-alt fa-2x text-info"></i></div>
+          <h5>Interactive Live Map</h5>
+          <p>View all complaints on a real-time Folium map with color-coded status pins.</p>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="feature-card">
+          <div class="feature-icon bg-warning-soft"><i class="fas fa-trophy fa-2x text-warning"></i></div>
+          <h5>Ward Leaderboard</h5>
+          <p>Gamified cleanliness rankings motivate wards and citizens to stay accountable.</p>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="feature-card">
+          <div class="feature-icon bg-danger-soft"><i class="fas fa-hard-hat fa-2x text-danger"></i></div>
+          <h5>Collector Module</h5>
+          <p>Assigned sanitation workers update collection status and upload cleanup proof.</p>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="feature-card">
+          <div class="feature-icon bg-purple-soft"><i class="fas fa-chart-bar fa-2x" style="color:#7c3aed"></i></div>
+          <h5>Admin Analytics</h5>
+          <p>Full dashboard with ward-wise resolution rates, category breakdown, and trend charts.</p>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="feature-card">
+          <div class="feature-icon bg-success-soft"><i class="fas fa-file-pdf fa-2x text-success"></i></div>
+          <h5>PDF Reports</h5>
+          <p>Generate daily, weekly, and monthly PDF reports with complete complaint statistics.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Recent Complaints -->
+<section class="recent-section py-5 bg-light-green">
+  <div class="container">
+    <div class="section-header text-center mb-4">
+      <span class="section-tag">Live Feed</span>
+      <h2 class="section-title">Recent Complaints</h2>
+    </div>
+    <div class="row g-3">
+      {% for c in recent %}
+      <div class="col-md-6 col-lg-4">
+        <div class="complaint-card-mini">
+          <div class="d-flex justify-content-between align-items-start mb-2">
+            <span class="complaint-no">{{ c.complaint_no }}</span>
+            <span class="badge bg-{{ c.status_color }}">{{ c.status }}</span>
+          </div>
+          <div class="fw-semibold mb-1">{{ c.title[:50] }}{% if c.title|length > 50 %}...{% endif %}</div>
+          <div class="text-muted small">
+            <i class="fas fa-map-pin me-1 text-success"></i>{{ c.ward }} &nbsp;
+            <i class="fas fa-tag me-1 text-info"></i>{{ c.category }}
+          </div>
+          <div class="text-muted small mt-1">
+            <i class="fas fa-clock me-1"></i>{{ c.created_at.strftime('%d %b %Y') }}
+          </div>
+        </div>
+      </div>
+      {% else %}
+      <div class="col-12 text-center text-muted py-4">
+        <i class="fas fa-inbox fa-3x mb-3 d-block"></i>
+        No complaints yet. Be the first to report!
+      </div>
+      {% endfor %}
+    </div>
+    <div class="text-center mt-4">
+      <a href="{{ url_for('map.view_map') }}" class="btn btn-outline-success">
+        <i class="fas fa-map me-2"></i>View All on Map
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="cta-section py-5">
+  <div class="container text-center">
+    <div class="cta-card">
+      <h2>Be a Change Maker!</h2>
+      <p class="lead">Join thousands of citizens making Mysuru cleaner. Report waste, earn points, win leaderboard spots.</p>
+      {% if not current_user.is_authenticated %}
+        <a href="{{ url_for('auth.register') }}" class="btn btn-success btn-lg px-5 mt-3">
+          <i class="fas fa-seedling me-2"></i>Start Reporting Today
+        </a>
+      {% else %}
+        <a href="{{ url_for('citizen.new_complaint') }}" class="btn btn-success btn-lg px-5 mt-3">
+          <i class="fas fa-plus me-2"></i>File a New Complaint
+        </a>
+      {% endif %}
+    </div>
+  </div>
+</section>
+{% endblock %}

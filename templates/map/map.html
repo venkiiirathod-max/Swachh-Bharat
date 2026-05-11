@@ -1,0 +1,40 @@
+{% extends 'shared/base.html' %}
+{% block title %}Live Complaint Map - SBWT{% endblock %}
+
+{% block content %}
+<div class="container-fluid p-0">
+  <!-- Map Stats Bar -->
+  <div class="map-stats-bar py-2 px-4 d-flex align-items-center gap-4 flex-wrap">
+    <span class="fw-bold text-success"><i class="fas fa-map-marked-alt me-2"></i>Live Complaint Map</span>
+    <span class="map-stat"><span class="dot dot-red"></span>Pending: <strong>{{ stats.pending }}</strong></span>
+    <span class="map-stat"><span class="dot dot-orange"></span>In Progress: <strong>{{ stats.in_progress }}</strong></span>
+    <span class="map-stat"><span class="dot dot-green"></span>Resolved: <strong>{{ stats.resolved }}</strong></span>
+    <span class="map-stat"><i class="fas fa-map-pin me-1 text-info"></i>Total Pins: <strong>{{ stats.total }}</strong></span>
+    {% if current_user.is_authenticated and current_user.role == 'citizen' %}
+    <a href="{{ url_for('citizen.new_complaint') }}" class="btn btn-success btn-sm ms-auto">
+      <i class="fas fa-plus me-1"></i>Report Waste Here
+    </a>
+    {% endif %}
+  </div>
+
+  <!-- Folium Map -->
+  <div class="map-container">
+    {{ map_html | safe }}
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+  .map-container { height: calc(100vh - 120px); }
+  .map-container iframe, .map-container > div { height: 100% !important; width: 100% !important; }
+  .folium-map { height: 100% !important; }
+  .map-stats-bar { background: #fff; border-bottom: 2px solid #d8f3dc; box-shadow: 0 2px 8px rgba(0,0,0,.07); }
+  .map-stat { font-size: 0.9rem; color: #555; }
+  .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 4px; }
+  .dot-red { background: #dc3545; }
+  .dot-orange { background: #fd7e14; }
+  .dot-green { background: #198754; }
+  .main-content { padding: 0 !important; }
+</style>
+{% endblock %}

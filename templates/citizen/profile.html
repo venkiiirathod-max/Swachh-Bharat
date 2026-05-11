@@ -1,0 +1,84 @@
+{% extends 'shared/base.html' %}
+{% block title %}My Profile - SBWT{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  <div class="row justify-content-center">
+    <div class="col-md-7">
+      <div class="card shadow-sm border-0">
+        <div class="card-header bg-white">
+          <h5 class="fw-bold mb-0"><i class="fas fa-user-edit me-2 text-success"></i>My Profile</h5>
+        </div>
+        <div class="card-body p-4">
+          <div class="text-center mb-4">
+            <div class="profile-avatar mx-auto mb-3">
+              <i class="fas fa-user-circle fa-5x text-success opacity-75"></i>
+            </div>
+            <h5 class="fw-bold">{{ current_user.name }}</h5>
+            <span class="badge bg-success">Citizen</span>
+            <div class="mt-2">
+              <span class="text-warning fw-bold"><i class="fas fa-star me-1"></i>{{ current_user.points }} Points</span>
+            </div>
+          </div>
+
+          <form method="POST" action="{{ url_for('citizen.profile') }}">
+            <div class="row g-3">
+              <div class="col-12">
+                <label class="form-label">Full Name</label>
+                <input type="text" name="name" class="form-control" value="{{ current_user.name }}" required>
+              </div>
+              <div class="col-12">
+                <label class="form-label">Email</label>
+                <input type="email" class="form-control" value="{{ current_user.email }}" disabled>
+                <div class="form-text">Email cannot be changed</div>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label">Phone</label>
+                <input type="tel" name="phone" class="form-control" value="{{ current_user.phone or '' }}">
+              </div>
+              <div class="col-md-6">
+                <label class="form-label">Ward</label>
+                <select name="ward" class="form-select">
+                  <option value="">-- Select Ward --</option>
+                  {% for ward in wards %}
+                    <option value="{{ ward }}" {% if current_user.ward == ward %}selected{% endif %}>{{ ward }}</option>
+                  {% endfor %}
+                </select>
+              </div>
+              <div class="col-12">
+                <label class="form-label">Address</label>
+                <input type="text" name="address" class="form-control" value="{{ current_user.address or '' }}">
+              </div>
+              <div class="col-12">
+                <button type="submit" class="btn btn-success w-100">
+                  <i class="fas fa-save me-2"></i>Save Changes
+                </button>
+              </div>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <div class="card shadow-sm border-0 mt-3">
+        <div class="card-body">
+          <h6 class="fw-bold mb-3"><i class="fas fa-chart-line me-2 text-success"></i>My Activity</h6>
+          <div class="row g-3 text-center">
+            <div class="col-4">
+              <div class="fw-bold fs-4 text-success">{{ current_user.total_complaints }}</div>
+              <small class="text-muted">Filed</small>
+            </div>
+            <div class="col-4">
+              <div class="fw-bold fs-4 text-warning">{{ current_user.total_complaints - current_user.resolved_complaints }}</div>
+              <small class="text-muted">Pending</small>
+            </div>
+            <div class="col-4">
+              <div class="fw-bold fs-4 text-info">{{ current_user.resolved_complaints }}</div>
+              <small class="text-muted">Resolved</small>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

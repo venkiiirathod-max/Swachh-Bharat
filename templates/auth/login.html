@@ -1,0 +1,122 @@
+{% extends 'shared/base.html' %}
+{% block title %}Login - SBWT{% endblock %}
+
+{% block content %}
+<div class="auth-page">
+  <div class="container">
+    <div class="row justify-content-center align-items-center min-vh-80 py-5">
+      <div class="col-md-10 col-lg-8">
+        <div class="auth-card">
+          <div class="row g-0">
+            <!-- Left Panel -->
+            <div class="col-md-5 auth-panel-left d-none d-md-flex flex-column justify-content-center align-items-center p-5">
+              <div class="auth-brand-icon mb-4"><i class="fas fa-recycle fa-4x"></i></div>
+              <h4 class="text-white fw-bold text-center">Swachh Bharat Waste Tracker</h4>
+              <p class="text-white-50 text-center small mt-2">Empowering citizens for a cleaner India</p>
+              <div class="auth-panel-dots mt-4">
+                <div class="auth-dot active"></div>
+                <div class="auth-dot"></div>
+                <div class="auth-dot"></div>
+              </div>
+            </div>
+            <!-- Right Panel -->
+            <div class="col-md-7 p-4 p-md-5">
+              <h3 class="fw-bold mb-1 text-dark">Welcome Back 👋</h3>
+              <p class="text-muted mb-4">Login to your account</p>
+
+              <form method="POST" action="{{ url_for('auth.login') }}" id="loginForm">
+                <!-- Role Selector -->
+                <div class="role-selector mb-4">
+                  <label class="form-label fw-semibold">Login As</label>
+                  <div class="role-tabs">
+                    <input type="radio" name="role" id="role-citizen" value="citizen" checked>
+                    <label for="role-citizen" class="role-tab">
+                      <i class="fas fa-user-circle me-1"></i>Citizen
+                    </label>
+                    <input type="radio" name="role" id="role-admin" value="admin">
+                    <label for="role-admin" class="role-tab">
+                      <i class="fas fa-user-shield me-1"></i>Admin
+                    </label>
+                    <input type="radio" name="role" id="role-collector" value="collector">
+                    <label for="role-collector" class="role-tab">
+                      <i class="fas fa-hard-hat me-1"></i>Collector
+                    </label>
+                  </div>
+                </div>
+
+                <div class="mb-3">
+                  <label class="form-label">Email Address</label>
+                  <div class="input-group">
+                    <span class="input-group-text bg-light border-end-0"><i class="fas fa-envelope text-muted"></i></span>
+                    <input type="email" name="email" class="form-control border-start-0"
+                           placeholder="your@email.com" required autofocus>
+                  </div>
+                </div>
+
+                <div class="mb-4">
+                  <label class="form-label">Password</label>
+                  <div class="input-group">
+                    <span class="input-group-text bg-light border-end-0"><i class="fas fa-lock text-muted"></i></span>
+                    <input type="password" name="password" id="loginPassword" class="form-control border-start-0 border-end-0"
+                           placeholder="Enter password" required>
+                    <button type="button" class="input-group-text bg-light border-start-0" onclick="togglePassword('loginPassword', this)">
+                      <i class="fas fa-eye text-muted"></i>
+                    </button>
+                  </div>
+                </div>
+
+                <button type="submit" class="btn btn-success w-100 btn-lg fw-semibold">
+                  <i class="fas fa-sign-in-alt me-2"></i>Login
+                </button>
+              </form>
+
+              <div class="text-center mt-4">
+                <p class="text-muted">Don't have an account? <a href="{{ url_for('auth.register') }}" class="text-success fw-semibold">Register here</a></p>
+              </div>
+
+              <!-- Demo credentials -->
+              <div class="demo-creds mt-3">
+                <div class="demo-creds-header" onclick="toggleDemo(this)">
+                  <i class="fas fa-info-circle me-1 text-info"></i>
+                  <span>Demo Credentials</span>
+                  <i class="fas fa-chevron-down ms-auto"></i>
+                </div>
+                <div class="demo-creds-body" style="display:none">
+                  <div class="demo-item" onclick="fillDemo('citizen@sbwt.in','citizen123','citizen')">
+                    <i class="fas fa-user text-success me-1"></i>
+                    <strong>Citizen:</strong> citizen@sbwt.in / citizen123
+                  </div>
+                  <div class="demo-item" onclick="fillDemo('admin@sbwt.in','admin123','admin')">
+                    <i class="fas fa-user-shield text-primary me-1"></i>
+                    <strong>Admin:</strong> admin@sbwt.in / admin123
+                  </div>
+                  <div class="demo-item" onclick="fillDemo('collector@sbwt.in','collector123','collector')">
+                    <i class="fas fa-hard-hat text-warning me-1"></i>
+                    <strong>Collector:</strong> collector@sbwt.in / collector123
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function toggleDemo(el) {
+  const body = el.nextElementSibling;
+  body.style.display = body.style.display === 'none' ? 'block' : 'none';
+  el.querySelector('.fa-chevron-down').style.transform = body.style.display === 'block' ? 'rotate(180deg)' : '';
+}
+
+function fillDemo(email, password, role) {
+  document.querySelector('input[name="email"]').value = email;
+  document.querySelector('input[name="password"]').value = password;
+  document.querySelector(`#role-${role}`).checked = true;
+}
+</script>
+{% endblock %}

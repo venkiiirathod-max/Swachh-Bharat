@@ -1,0 +1,134 @@
+{% extends 'shared/base.html' %}
+{% block title %}Leaderboard - SBWT{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+  <div class="section-header text-center mb-5">
+    <span class="section-tag">Rankings</span>
+    <h2 class="section-title"><i class="fas fa-trophy text-warning me-2"></i>Cleanliness Leaderboard</h2>
+    <p class="text-muted">Ward-wise performance and most active citizens</p>
+  </div>
+
+  <!-- Overall Stats -->
+  <div class="row g-3 mb-5 justify-content-center">
+    <div class="col-md-3">
+      <div class="kpi-card text-center">
+        <div class="kpi-value text-success">{{ total_complaints }}</div>
+        <div class="kpi-label">Total Complaints</div>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="kpi-card text-center">
+        <div class="kpi-value text-info">{{ total_resolved }}</div>
+        <div class="kpi-label">Resolved</div>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="kpi-card text-center">
+        <div class="kpi-value text-warning">{{ overall_rate }}%</div>
+        <div class="kpi-label">Overall Resolution Rate</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row g-4">
+    <!-- Ward Rankings -->
+    <div class="col-lg-7">
+      <div class="card shadow-sm border-0">
+        <div class="card-header bg-white">
+          <h5 class="fw-bold mb-0"><i class="fas fa-map-pin me-2 text-success"></i>Ward Rankings</h5>
+        </div>
+        <div class="card-body p-0">
+          <table class="table table-hover mb-0">
+            <thead class="table-light">
+              <tr><th>Rank</th><th>Ward</th><th>Total</th><th>Resolved</th><th>Rate</th></tr>
+            </thead>
+            <tbody>
+              {% for w in ward_stats %}
+              <tr class="{% if loop.index <= 3 %}table-success-light{% endif %}">
+                <td class="fw-bold text-center">
+                  {% if loop.index == 1 %}<span class="fs-5">🥇</span>
+                  {% elif loop.index == 2 %}<span class="fs-5">🥈</span>
+                  {% elif loop.index == 3 %}<span class="fs-5">🥉</span>
+                  {% else %}{{ loop.index }}{% endif %}
+                </td>
+                <td class="fw-semibold">{{ w.ward }}</td>
+                <td class="text-center">{{ w.total }}</td>
+                <td class="text-center text-success fw-semibold">{{ w.resolved }}</td>
+                <td>
+                  <div class="d-flex align-items-center gap-2">
+                    <div class="progress flex-grow-1" style="height:8px">
+                      <div class="progress-bar bg-{% if w.rate >= 80 %}success{% elif w.rate >= 50 %}warning{% else %}danger{% endif %}" style="width:{{ w.rate }}%"></div>
+                    </div>
+                    <small class="fw-bold" style="min-width:38px">{{ w.rate }}%</small>
+                  </div>
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- Top Citizens -->
+    <div class="col-lg-5">
+      <div class="card shadow-sm border-0 mb-4">
+        <div class="card-header bg-white">
+          <h5 class="fw-bold mb-0"><i class="fas fa-star me-2 text-warning"></i>Top Citizens (Points)</h5>
+        </div>
+        <div class="card-body p-0">
+          <table class="table mb-0">
+            <tbody>
+              {% for citizen in top_citizens %}
+              <tr>
+                <td class="text-center fw-bold">
+                  {% if loop.index == 1 %}🥇{% elif loop.index == 2 %}🥈{% elif loop.index == 3 %}🥉{% else %}{{ loop.index }}{% endif %}
+                </td>
+                <td>
+                  <div class="fw-semibold">{{ citizen.name }}</div>
+                  <small class="text-muted">{{ citizen.ward or 'N/A' }}</small>
+                </td>
+                <td class="text-end">
+                  <span class="badge bg-warning text-dark fs-6"><i class="fas fa-star me-1"></i>{{ citizen.points }}</span>
+                </td>
+              </tr>
+              {% else %}
+              <tr><td colspan="3" class="text-center py-3 text-muted">No citizen data yet.</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card shadow-sm border-0">
+        <div class="card-header bg-white">
+          <h5 class="fw-bold mb-0"><i class="fas fa-flag me-2 text-info"></i>Most Active Citizens</h5>
+        </div>
+        <div class="card-body p-0">
+          <table class="table mb-0">
+            <tbody>
+              {% for citizen, count in citizen_complaint_counts %}
+              <tr>
+                <td class="text-center fw-bold">
+                  {% if loop.index == 1 %}🥇{% elif loop.index == 2 %}🥈{% elif loop.index == 3 %}🥉{% else %}{{ loop.index }}{% endif %}
+                </td>
+                <td>
+                  <div class="fw-semibold">{{ citizen.name }}</div>
+                  <small class="text-muted">{{ citizen.ward or 'N/A' }}</small>
+                </td>
+                <td class="text-end">
+                  <span class="badge bg-success">{{ count }} reports</span>
+                </td>
+              </tr>
+              {% else %}
+              <tr><td colspan="3" class="text-center py-3 text-muted">No data yet.</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

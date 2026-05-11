@@ -1,0 +1,65 @@
+{% extends 'shared/base.html' %}
+{% block title %}Collector Dashboard - SBWT{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-4 py-4">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+      <h4 class="fw-bold mb-1"><i class="fas fa-hard-hat me-2 text-warning"></i>Collector Dashboard</h4>
+      <p class="text-muted mb-0">{{ current_user.name }} &mdash; {{ current_user.ward or 'All Wards' }}</p>
+    </div>
+    <span class="badge bg-warning text-dark fs-6">{{ current_user.employee_id or 'Collector' }}</span>
+  </div>
+
+  <div class="row g-3 mb-4">
+    <div class="col-6 col-md-3">
+      <div class="stat-card stat-card-primary"><div class="stat-card-icon"><i class="fas fa-tasks"></i></div><div class="stat-card-value">{{ total }}</div><div class="stat-card-label">Assigned</div></div>
+    </div>
+    <div class="col-6 col-md-3">
+      <div class="stat-card stat-card-warning"><div class="stat-card-icon"><i class="fas fa-hourglass"></i></div><div class="stat-card-value">{{ pending }}</div><div class="stat-card-label">Pending</div></div>
+    </div>
+    <div class="col-6 col-md-3">
+      <div class="stat-card stat-card-info"><div class="stat-card-icon"><i class="fas fa-spinner"></i></div><div class="stat-card-value">{{ in_progress }}</div><div class="stat-card-label">In Progress</div></div>
+    </div>
+    <div class="col-6 col-md-3">
+      <div class="stat-card stat-card-success"><div class="stat-card-icon"><i class="fas fa-check-double"></i></div><div class="stat-card-value">{{ resolved }}</div><div class="stat-card-label">Resolved</div></div>
+    </div>
+  </div>
+
+  <div class="card shadow-sm border-0">
+    <div class="card-header bg-white d-flex justify-content-between align-items-center">
+      <h6 class="fw-bold mb-0"><i class="fas fa-clipboard-list me-2 text-success"></i>My Assigned Complaints</h6>
+      <a href="{{ url_for('collector.complaints') }}" class="btn btn-sm btn-outline-success">View All</a>
+    </div>
+    <div class="card-body p-0">
+      {% if recent %}
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+          <thead class="table-light">
+            <tr><th>Complaint No</th><th>Title</th><th>Category</th><th>Ward</th><th>Status</th><th>Date</th><th>Action</th></tr>
+          </thead>
+          <tbody>
+            {% for c in recent %}
+            <tr>
+              <td><span class="complaint-no-sm">{{ c.complaint_no[-8:] }}</span></td>
+              <td class="fw-semibold small">{{ c.title[:40] }}{% if c.title|length > 40 %}...{% endif %}</td>
+              <td><span class="category-badge-sm">{{ c.category[:12] }}</span></td>
+              <td class="small">{{ c.ward.split('-')[0].strip() }}</td>
+              <td><span class="badge bg-{{ c.status_color }}">{{ c.status }}</span></td>
+              <td class="small">{{ c.created_at.strftime('%d %b') }}</td>
+              <td><a href="{{ url_for('collector.complaint_detail', cid=c.id) }}" class="btn btn-sm btn-outline-primary"><i class="fas fa-wrench"></i></a></td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+      <div class="text-center py-5 text-muted">
+        <i class="fas fa-inbox fa-3x mb-3 d-block opacity-50"></i>
+        <p>No complaints assigned yet. Check back later.</p>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

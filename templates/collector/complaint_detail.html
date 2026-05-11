@@ -1,0 +1,85 @@
+{% extends 'shared/base.html' %}
+{% block title %}Update Complaint - Collector{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  <a href="{{ url_for('collector.complaints') }}" class="btn btn-sm btn-outline-secondary mb-4">
+    <i class="fas fa-arrow-left me-1"></i>Back
+  </a>
+  <div class="row g-4">
+    <div class="col-lg-7">
+      <div class="card shadow-sm border-0">
+        <div class="card-header bg-white d-flex justify-content-between">
+          <h5 class="fw-bold mb-0">{{ complaint.title }}</h5>
+          <span class="badge bg-{{ complaint.status_color }} fs-6">{{ complaint.status }}</span>
+        </div>
+        <div class="card-body">
+          <div class="row g-3 mb-3">
+            <div class="col-md-6"><div class="detail-item"><div class="detail-label">Category</div><div class="detail-value">{{ complaint.category }}</div></div></div>
+            <div class="col-md-6"><div class="detail-item"><div class="detail-label">Ward</div><div class="detail-value">{{ complaint.ward }}</div></div></div>
+            <div class="col-12"><div class="detail-item"><div class="detail-label">Address</div><div class="detail-value">{{ complaint.address }}</div></div></div>
+            {% if complaint.latitude %}<div class="col-12"><div class="detail-item"><div class="detail-label">GPS</div><div class="detail-value"><a href="https://maps.google.com/?q={{ complaint.latitude }},{{ complaint.longitude }}" target="_blank" class="text-success"><i class="fas fa-map-pin me-1"></i>Open in Google Maps</a></div></div></div>{% endif %}
+          </div>
+          <div class="mb-3">
+            <div class="detail-label mb-1">Description</div>
+            <div class="complaint-description">{{ complaint.description }}</div>
+          </div>
+          {% if complaint.photo %}
+          <div>
+            <div class="detail-label mb-2">Complaint Photo</div>
+            <img src="/uploads/complaints/{{ complaint.photo }}" class="img-fluid rounded" style="max-height:220px">
+          </div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+
+    <div class="col-lg-5">
+      <div class="card shadow-sm border-0">
+        <div class="card-header bg-white">
+          <h6 class="fw-bold mb-0"><i class="fas fa-wrench me-2 text-success"></i>Update Status</h6>
+        </div>
+        <div class="card-body">
+          <form method="POST" enctype="multipart/form-data" action="{{ url_for('collector.complaint_detail', cid=complaint.id) }}">
+            <div class="mb-3">
+              <label class="form-label fw-semibold">Update Status</label>
+              <select name="status" class="form-select">
+                {% for s in statuses %}
+                  <option value="{{ s }}" {% if complaint.status == s %}selected{% endif %}>{{ s }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="mb-3">
+              <label class="form-label fw-semibold">Work Notes</label>
+              <textarea name="notes" class="form-control" rows="3" placeholder="Describe action taken...">{{ complaint.resolution_notes or '' }}</textarea>
+            </div>
+            <div class="mb-3">
+              <label class="form-label fw-semibold">Upload Cleanup Proof</label>
+              <input type="file" name="proof_photo" class="form-control" accept="image/*">
+              <div class="form-text">Upload before/after photo as proof of cleanup</div>
+              {% if complaint.proof_photo %}
+              <div class="mt-2">
+                <small class="text-success"><i class="fas fa-check me-1"></i>Proof already uploaded</small><br>
+                <img src="/uploads/proofs/{{ complaint.proof_photo }}" class="img-thumbnail mt-1" style="max-height:100px">
+              </div>
+              {% endif %}
+            </div>
+            <button type="submit" class="btn btn-success w-100">
+              <i class="fas fa-save me-2"></i>Save Update
+            </button>
+          </form>
+        </div>
+      </div>
+
+      <div class="card shadow-sm border-0 mt-3">
+        <div class="card-body">
+          <h6 class="fw-bold mb-3"><i class="fas fa-info-circle me-2 text-info"></i>Complaint Info</h6>
+          <div class="info-row"><span>Filed On</span><span>{{ complaint.created_at.strftime('%d %b %Y') }}</span></div>
+          <div class="info-row"><span>Priority</span><span>{{ complaint.priority or 'Medium' }}</span></div>
+          <div class="info-row"><span>No.</span><span class="font-monospace small">{{ complaint.complaint_no }}</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

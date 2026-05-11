@@ -1,0 +1,170 @@
+{% extends 'shared/base.html' %}
+{% block title %}File Complaint - SBWT{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  <div class="row justify-content-center">
+    <div class="col-lg-8">
+      <div class="page-header mb-4">
+        <a href="{{ url_for('citizen.dashboard') }}" class="btn btn-sm btn-outline-secondary mb-3">
+          <i class="fas fa-arrow-left me-1"></i> Back to Dashboard
+        </a>
+        <h4 class="fw-bold"><i class="fas fa-plus-circle me-2 text-success"></i>File a Waste Complaint</h4>
+        <p class="text-muted">Upload photo evidence with location details for quick resolution.</p>
+      </div>
+
+      <div class="card shadow-sm border-0">
+        <div class="card-body p-4">
+          <form method="POST" enctype="multipart/form-data" action="{{ url_for('citizen.new_complaint') }}" id="complaintForm">
+
+            <div class="mb-3">
+              <label class="form-label fw-semibold">Complaint Title <span class="text-danger">*</span></label>
+              <input type="text" name="title" class="form-control" placeholder="Brief title e.g., Garbage dump near park" required maxlength="200">
+            </div>
+
+            <div class="row g-3 mb-3">
+              <div class="col-md-6">
+                <label class="form-label fw-semibold">Waste Category <span class="text-danger">*</span></label>
+                <select name="category" class="form-select" required>
+                  <option value="">-- Select category --</option>
+                  {% for cat in categories %}
+                    <option value="{{ cat }}">{{ cat }}</option>
+                  {% endfor %}
+                </select>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label fw-semibold">Ward <span class="text-danger">*</span></label>
+                <select name="ward" class="form-select" required>
+                  <option value="">-- Select ward --</option>
+                  {% for ward in wards %}
+                    <option value="{{ ward }}" {% if current_user.ward == ward %}selected{% endif %}>{{ ward }}</option>
+                  {% endfor %}
+                </select>
+              </div>
+            </div>
+
+            <div class="mb-3">
+              <label class="form-label fw-semibold">Address / Location Description <span class="text-danger">*</span></label>
+              <input type="text" name="address" id="addressInput" class="form-control" placeholder="Exact street, landmark, area" required>
+            </div>
+
+            <!-- GPS Location -->
+            <div class="mb-3">
+              <label class="form-label fw-semibold">GPS Coordinates</label>
+              <div class="row g-2">
+                <div class="col-md-5">
+                  <div class="input-group">
+                    <span class="input-group-text bg-light"><i class="fas fa-location-arrow text-success"></i></span>
+                    <input type="number" name="latitude" id="latitude" class="form-control" placeholder="Latitude" step="any" readonly>
+                  </div>
+                </div>
+                <div class="col-md-5">
+                  <div class="input-group">
+                    <span class="input-group-text bg-light"><i class="fas fa-map-pin text-info"></i></span>
+                    <input type="number" name="longitude" id="longitude" class="form-control" placeholder="Longitude" step="any" readonly>
+                  </div>
+                </div>
+                <div class="col-md-2">
+                  <button type="button" class="btn btn-outline-success w-100" onclick="getGPS()">
+                    <i class="fas fa-crosshairs me-1"></i>Get GPS
+                  </button>
+                </div>
+              </div>
+              <div id="gpsStatus" class="form-text text-muted mt-1"></div>
+            </div>
+
+            <!-- Photo Upload -->
+            <div class="mb-3">
+              <label class="form-label fw-semibold">Photo Evidence</label>
+              <div class="photo-upload-zone" id="photoZone" onclick="document.getElementById('photoInput').click()">
+                <input type="file" name="photo" id="photoInput" accept="image/*" capture="environment" onchange="previewPhoto(this)" style="display:none">
+                <div id="photoPreviewWrap" class="text-center">
+                  <i class="fas fa-camera fa-3x text-success opacity-50"></i>
+                  <div class="mt-2 fw-semibold">Click to upload or take photo</div>
+                  <small class="text-muted">PNG, JPG, JPEG (max 16MB)</small>
+                </div>
+              </div>
+              <div id="photoPreview" class="mt-2" style="display:none">
+                <img id="previewImg" src="" class="img-thumbnail" style="max-height:200px">
+                <button type="button" class="btn btn-sm btn-outline-danger ms-2" onclick="clearPhoto()">
+                  <i class="fas fa-times"></i> Remove
+                </button>
+              </div>
+            </div>
+
+            <div class="mb-4">
+              <label class="form-label fw-semibold">Description <span class="text-danger">*</span></label>
+              <textarea name="description" class="form-control" rows="4" placeholder="Describe the waste issue in detail: what you see, severity, how long it's been there..." required maxlength="1000"></textarea>
+            </div>
+
+            <div class="d-flex gap-3">
+              <button type="submit" class="btn btn-success btn-lg px-5">
+                <i class="fas fa-paper-plane me-2"></i>Submit Complaint
+              </button>
+              <a href="{{ url_for('citizen.dashboard') }}" class="btn btn-outline-secondary btn-lg px-4">Cancel</a>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function getGPS() {
+  const status = document.getElementById('gpsStatus');
+  if (!navigator.geolocation) {
+    status.innerHTML = '<span class="text-danger"><i class="fas fa-times-circle me-1"></i>Geolocation not supported</span>';
+    return;
+  }
+  status.innerHTML = '<span class="text-info"><i class="fas fa-spinner fa-spin me-1"></i>Fetching GPS location...</span>';
+  navigator.geolocation.getCurrentPosition(
+    (pos) => {
+      document.getElementById('latitude').value = pos.coords.latitude.toFixed(6);
+      document.getElementById('longitude').value = pos.coords.longitude.toFixed(6);
+      status.innerHTML = `<span class="text-success"><i class="fas fa-check-circle me-1"></i>Location captured: ${pos.coords.latitude.toFixed(4)}, ${pos.coords.longitude.toFixed(4)}</span>`;
+    },
+    (err) => {
+      status.innerHTML = `<span class="text-warning"><i class="fas fa-exclamation-triangle me-1"></i>GPS unavailable: ${err.message}. You can type address manually.</span>`;
+    },
+    { enableHighAccuracy: true, timeout: 10000 }
+  );
+}
+
+function previewPhoto(input) {
+  if (input.files && input.files[0]) {
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      document.getElementById('previewImg').src = e.target.result;
+      document.getElementById('photoPreview').style.display = 'block';
+      document.getElementById('photoPreviewWrap').style.display = 'none';
+    };
+    reader.readAsDataURL(input.files[0]);
+  }
+}
+
+function clearPhoto() {
+  document.getElementById('photoInput').value = '';
+  document.getElementById('photoPreview').style.display = 'none';
+  document.getElementById('photoPreviewWrap').style.display = 'block';
+}
+
+// Drag & drop
+const zone = document.getElementById('photoZone');
+zone.addEventListener('dragover', (e) => { e.preventDefault(); zone.classList.add('dragover'); });
+zone.addEventListener('dragleave', () => zone.classList.remove('dragover'));
+zone.addEventListener('drop', (e) => {
+  e.preventDefault();
+  zone.classList.remove('dragover');
+  const file = e.dataTransfer.files[0];
+  if (file) {
+    const dt = new DataTransfer();
+    dt.items.add(file);
+    document.getElementById('photoInput').files = dt.files;
+    previewPhoto(document.getElementById('photoInput'));
+  }
+});
+</script>
+{% endblock %}

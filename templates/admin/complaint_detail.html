@@ -1,0 +1,126 @@
+{% extends 'shared/base.html' %}
+{% block title %}Complaint #{{ complaint.complaint_no }} - Admin{% endblock %}
+
+{% block content %}
+<div class="d-flex">
+  {% include 'shared/sidebar_admin.html' %}
+  <div class="main-panel flex-grow-1 p-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+      <div>
+        <a href="{{ url_for('admin.complaints') }}" class="btn btn-sm btn-outline-secondary mb-2">
+          <i class="fas fa-arrow-left me-1"></i>All Complaints
+        </a>
+        <h5 class="fw-bold mb-0">{{ complaint.title }}</h5>
+        <small class="text-muted">{{ complaint.complaint_no }}</small>
+      </div>
+      <span class="badge bg-{{ complaint.status_color }} fs-5">{{ complaint.status }}</span>
+    </div>
+
+    <div class="row g-4">
+      <!-- Complaint Info -->
+      <div class="col-lg-8">
+        <div class="card shadow-sm border-0 mb-4">
+          <div class="card-header bg-white"><h6 class="fw-bold mb-0"><i class="fas fa-info-circle me-2 text-info"></i>Complaint Details</h6></div>
+          <div class="card-body">
+            <div class="row g-3 mb-3">
+              <div class="col-md-4"><div class="detail-item"><div class="detail-label">Category</div><div class="detail-value">{{ complaint.category }}</div></div></div>
+              <div class="col-md-4"><div class="detail-item"><div class="detail-label">Ward</div><div class="detail-value">{{ complaint.ward }}</div></div></div>
+              <div class="col-md-4"><div class="detail-item"><div class="detail-label">Priority</div><div class="detail-value">{{ complaint.priority or 'Medium' }}</div></div></div>
+              <div class="col-12"><div class="detail-item"><div class="detail-label">Address</div><div class="detail-value">{{ complaint.address }}</div></div></div>
+              {% if complaint.latitude %}
+              <div class="col-12"><div class="detail-item"><div class="detail-label">GPS</div><div class="detail-value">{{ complaint.latitude }}, {{ complaint.longitude }}</div></div></div>
+              {% endif %}
+            </div>
+            <div class="mb-3">
+              <div class="detail-label mb-1">Description</div>
+              <div class="complaint-description">{{ complaint.description }}</div>
+            </div>
+            <div class="mb-3">
+              <div class="detail-label mb-1">Filed By</div>
+              <div class="fw-semibold">{{ complaint.citizen.name if complaint.citizen else 'Unknown' }}</div>
+              <small class="text-muted">{{ complaint.citizen.email if complaint.citizen else '' }} | {{ complaint.citizen.phone if complaint.citizen else '' }}</small>
+            </div>
+            {% if complaint.photo %}
+            <div class="mb-3">
+              <div class="detail-label mb-2">Complaint Photo</div>
+              <img src="/uploads/complaints/{{ complaint.photo }}" class="img-fluid rounded" style="max-height:250px">
+            </div>
+            {% endif %}
+            {% if complaint.proof_photo %}
+            <div class="mb-3">
+              <div class="detail-label mb-2">Cleanup Proof</div>
+              <img src="/uploads/proofs/{{ complaint.proof_photo }}" class="img-fluid rounded" style="max-height:250px">
+            </div>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+
+      <!-- Update Panel -->
+      <div class="col-lg-4">
+        <div class="card shadow-sm border-0 mb-3">
+          <div class="card-header bg-white"><h6 class="fw-bold mb-0"><i class="fas fa-edit me-2 text-success"></i>Update Status</h6></div>
+          <div class="card-body">
+            <form method="POST" action="{{ url_for('admin.complaint_detail', cid=complaint.id) }}">
+              <input type="hidden" name="action" value="update_status">
+              <div class="mb-3">
+                <label class="form-label fw-semibold">Status</label>
+                <select name="status" class="form-select">
+                  {% for s in statuses %}
+                    <option value="{{ s }}" {% if complaint.status == s %}selected{% endif %}>{{ s }}</option>
+                  {% endfor %}
+                </select>
+              </div>
+              <div class="mb-3">
+                <label class="form-label fw-semibold">Priority</label>
+                <select name="priority" class="form-select">
+                  {% for p in priorities %}
+                    <option value="{{ p }}" {% if complaint.priority == p %}selected{% endif %}>{{ p }}</option>
+                  {% endfor %}
+                </select>
+              </div>
+              <div class="mb-3">
+                <label class="form-label fw-semibold">Assign Collector</label>
+                <select name="collector_id" class="form-select">
+                  <option value="">-- Not Assigned --</option>
+                  {% for col in collectors %}
+                    <option value="{{ col.id }}" {% if complaint.collector_id == col.id %}selected{% endif %}>
+                      {{ col.name }} ({{ col.ward }})
+                    </option>
+                  {% endfor %}
+                </select>
+              </div>
+              <div class="mb-3">
+                <label class="form-label fw-semibold">Resolution Notes</label>
+                <textarea name="resolution_notes" class="form-control" rows="3" placeholder="Add notes...">{{ complaint.resolution_notes or '' }}</textarea>
+              </div>
+              <button type="submit" class="btn btn-success w-100 mb-2">
+                <i class="fas fa-save me-2"></i>Update Complaint
+              </button>
+            </form>
+          </div>
+        </div>
+
+        <!-- Danger Actions -->
+        <div class="card shadow-sm border-0 border-danger">
+          <div class="card-header bg-white"><h6 class="fw-bold mb-0 text-danger"><i class="fas fa-exclamation-triangle me-2"></i>Danger Zone</h6></div>
+          <div class="card-body">
+            <form method="POST" action="{{ url_for('admin.complaint_detail', cid=complaint.id) }}" onsubmit="return confirm('Mark as fake/spam?')">
+              <input type="hidden" name="action" value="mark_fake">
+              <button class="btn btn-outline-warning btn-sm w-100 mb-2">
+                <i class="fas fa-ban me-1"></i>Mark as Fake/Spam
+              </button>
+            </form>
+            <form method="POST" action="{{ url_for('admin.complaint_detail', cid=complaint.id) }}" onsubmit="return confirm('Permanently delete this complaint?')">
+              <input type="hidden" name="action" value="delete">
+              <button class="btn btn-outline-danger btn-sm w-100">
+                <i class="fas fa-trash me-1"></i>Delete Complaint
+              </button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
