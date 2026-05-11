@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # 🌿 Swachh Bharat Waste Tracker
 
 > A full-stack citizen complaint management system under **Swachh Bharat Mission 2.0**  
@@ -464,3 +465,7 @@ A three-tier web platform (Citizen / Admin / Collector) enabling photo-based geo
 ---
 
 *Built with ❤️ for a Cleaner, Greener India 🇮🇳*
+=======
+# Swachh-Bharat
+python flask project
+>>>>>>> 9a8bb96a0475c2a063fe51ae943e1da91e18cade
